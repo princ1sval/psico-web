@@ -52,3 +52,4 @@
 
 /* O aviso do painel acompanha a rolagem: no celular, a lista fica longe do topo */
 .painel > .sala-aviso { position: sticky; top: 0; z-index: 5; align-self: start; max-width: none; padding-block: var(--esp-3); background: var(--cor-fundo); }
+.painel__minutos { margin-block: 0 var(--esp-4); }

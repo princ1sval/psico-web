@@ -4,17 +4,18 @@ import servidor from '../servidor/index.js';
 
 const SITE = 'https://malu.test';
 const env = { DAILY_API_KEY: 'chave-secreta', PAINEL_SENHA: 'uma senha bem comprida' };
-let salas, pedidos, fetchReal;
+let salas, chamadas, pedidos, fetchReal, paginar;
 
 beforeEach(() => {
-  salas = new Map(); pedidos = []; fetchReal = globalThis.fetch;
+  salas = new Map(); chamadas = []; paginar = null; pedidos = []; fetchReal = globalThis.fetch;
   globalThis.fetch = async (url, { method, body, headers }) => {
     const caminho = url.replace('https://api.daily.co/v1', ''), corpo = body && JSON.parse(body);
     pedidos.push({ method, caminho, corpo, headers });
     const r = (d, status = 200) => new Response(JSON.stringify(d), { status });
-    if (method === 'POST' && caminho === '/rooms') { const s = { name: corpo.name, config: corpo.properties }; salas.set(s.name, s); return r(s); }
+    if (method === 'POST' && caminho === '/rooms') { const s = { id: 'id-' + corpo.name, name: corpo.name, config: corpo.properties }; salas.set(s.name, s); return r(s); }
     if (caminho === '/') return r({ domain_name: 'malu' });
-    if (caminho.startsWith('/rooms?')) return r({ data: [...salas.values()] });
+    if (caminho.startsWith('/rooms?')) return r({ total_count: salas.size, data: [...salas.values()] });
+    if (caminho.startsWith('/meetings?')) return chamadas ? r(paginar ? paginar(caminho) : { total_count: chamadas.length, data: chamadas }) : r({}, 500);
     if (caminho === '/meeting-tokens') return r({ token: 'tok' });
     const s = salas.get(caminho.slice(7));
     if (!s) return r({ error: 'not-found' }, 404);
@@ -107,4 +108,75 @@ test('a rota pública não revela a chave nem sessões, e tudo para sem configur
   assert.ok(!t.includes(env.DAILY_API_KEY));
   assert.deepEqual(Object.keys(JSON.parse(t)), ['dominio', 'agora', 'minutosAntes']);
   assert.equal((await pedir('GET', '/api/sala', { ambiente: { ...env, PAINEL_SENHA: 'curta' } })).status, 503);
+});
+
+// ---------- trava de minutos grátis ----------
+const DIA = 86400, hoje = () => Math.floor(Date.now() / 1000);
+const chamada = (id, diasAtras, minutosPorPessoa, room = 'outra') =>
+  ({ id, room, start_time: hoje() - diasAtras * DIA, participants: [{ duration: minutosPorPessoa * 60 }, { duration: minutosPorPessoa * 60 }] });
+const diaDaqui = (n) => new Date(Date.now() + n * DIA * 1000 - 3 * 3600e3).toISOString().slice(0, 10);
+const criar = (cookie, dias = 1, duracao = 50) => pedir('POST', '/api/sessoes', { cookie, corpo: { data: diaDaqui(dias), hora: '14:00', duracao } });
+const verMinutos = async (cookie) => (await (await pedir('GET', '/api/sessoes', { cookie })).json()).minutos;
+
+test('trava: aceita até o limite exato e recusa o que passa', async () => {
+  const cookie = await entrar();
+  chamadas = [chamada('a', 2, 4440)]; // 8.880; a sessão de 50 min reserva 120
+  assert.equal((await criar(cookie)).status, 201);
+  assert.equal(await verMinutos(cookie), 9000);
+  const r = await criar(cookie, 2, 30);
+  assert.equal(r.status, 409);
+  assert.match((await r.json()).erro, /minutos grátis/);
+  assert.equal(salas.size, 1);
+});
+
+test('trava: sessões só agendadas também contam', async () => {
+  const cookie = await entrar();
+  let criadas = 0;
+  while ((await criar(cookie)).status === 201) criadas++;
+  assert.equal(criadas, 75);
+});
+
+test('trava: chamadas antigas saem da conta para sessões mais distantes', async () => {
+  const cookie = await entrar();
+  chamadas = [chamada('a', 5, 4490)];
+  assert.equal((await criar(cookie, 1)).status, 409);
+  assert.equal((await criar(cookie, 28)).status, 201);
+});
+
+test('trava: sessão aberta que já teve chamada não conta duas vezes', async () => {
+  const cookie = await entrar();
+  const { nome } = await (await criar(cookie)).json();
+  chamadas = [chamada('a', 0, 20, nome), chamada('b', 0, 10, nome)];
+  assert.equal(await verMinutos(cookie), 120);
+  chamadas.push(chamada('c', 0, 50, nome));
+  assert.equal(await verMinutos(cookie), 160);
+});
+
+test('trava: sem conseguir contar, não cria, mas a lista continua', async () => {
+  const cookie = await entrar();
+  const { nome } = await (await criar(cookie)).json();
+  chamadas = null;
+  assert.equal((await criar(cookie)).status, 502);
+  const { sessoes, minutos } = await (await pedir('GET', '/api/sessoes', { cookie })).json();
+  assert.deepEqual([sessoes[0].nome, minutos], [nome, null]);
+});
+
+for (const certo of ['starting_after', 'ending_before'])
+  test(`trava: soma todas as páginas quando o cursor é ${certo}`, async () => {
+    const cookie = await entrar();
+    const todas = Array.from({ length: 250 }, (_, i) => chamada('m' + i, 1, 5));
+    paginar = (caminho) => {
+      const q = new URLSearchParams(caminho.split('?')[1]);
+      const cursor = q.get(certo), errado = q.get('starting_after') || q.get('ending_before');
+      const i = cursor ? todas.findIndex((m) => m.id === cursor) + 1 : 0;
+      return { total_count: 250, data: !cursor && errado ? [] : todas.slice(i, i + 100) };
+    };
+    assert.equal(await verMinutos(cookie), 2500);
+  });
+
+test('trava: lista incompleta não vira contagem a menos', async () => {
+  const cookie = await entrar();
+  paginar = () => ({ total_count: 250, data: [chamada('a', 1, 5)] });
+  assert.equal(await verMinutos(cookie), null);
+  assert.equal((await criar(cookie)).status, 502);
 });

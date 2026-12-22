@@ -66,10 +66,14 @@ function desenharSessao(s) {
 }
 
 async function carregar() {
-  const { sessoes } = await pedir('GET', '/sessoes');
+  const { sessoes, minutos, limite } = await pedir('GET', '/sessoes');
   mostrarLogin(false);
   $('sessoes').replaceChildren(...sessoes.map(desenharSessao));
   $('vazio').hidden = sessoes.length > 0;
+  const numero = (n) => n.toLocaleString('pt-BR', { useGrouping: 'always' });
+  $('minutos').textContent = minutos === null
+    ? 'Não foi possível contar os minutos de vídeo agora. Recarregue a página para tentar de novo.'
+    : `Minutos de vídeo usados e agendados: ${numero(minutos)} de ${numero(limite)}.`;
 }
 
 $('login').onsubmit = (e) => {

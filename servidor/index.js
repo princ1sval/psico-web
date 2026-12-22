@@ -10,6 +10,13 @@ const MIN_TOLERANCIA = 30;  // e fecha 30 min depois do fim previsto
 const DURACOES = [30, 50, 60, 80, 90];
 const SENHA_MINIMA = 16;
 
+// Trava de custo. O Daily dá 10.000 minutos grátis por mês (cada pessoa conta) e não corta sozinho.
+// Paramos em 9.000: a folga cobre o tempo de espera do paciente, que o Daily não diz se conta.
+// Medimos em 31 dias seguidos, e não no mês do calendário, porque o Daily não diz em que dia o mês dele vira.
+const LIMITE_MINUTOS = 9000;
+const JANELA = 31 * 86400;
+const MIN_FOLGA = 10;       // reserva de cada pessoa além da duração, por sessão agendada
+
 const agora = () => Math.floor(Date.now() / 1000);
 
 class Erro extends Error {
@@ -95,9 +102,57 @@ function resumo(sala) {
   return { nome: sala.name, inicio, abre, fecha, duracao: Math.round((fecha - inicio) / 60) - MIN_TOLERANCIA };
 }
 
+// Lê uma lista inteira do Daily, página por página. A documentação não deixa claro qual dos dois
+// cursores avança, então tentamos os dois. Se a lista vier incompleta, é erro: melhor que contar a menos.
+async function lerTudo(env, caminho) {
+  const itens = new Map();
+  let ultimo, total = 0;
+  const pagina = async (cursor = '') => {
+    const antes = itens.size;
+    const { data, total_count } = await daily(env, 'GET', `${caminho}${cursor}`);
+    for (const item of data) itens.set(item.id, item);
+    ultimo = data.at(-1)?.id ?? ultimo;
+    total = total_count ?? itens.size;
+    return itens.size > antes;
+  };
+  await pagina();
+  for (let i = 0; i < 15 && itens.size < total; i++) {
+    const cursor = encodeURIComponent(ultimo);
+    if (!(await pagina(`&starting_after=${cursor}`)) && !(await pagina(`&ending_before=${cursor}`))) break;
+  }
+  if (itens.size < total) throw new Erro(502, 'Não foi possível ler a lista completa do serviço de vídeo.');
+  return [...itens.values()];
+}
+
 async function listarSessoes(env) {
-  const { data } = await daily(env, 'GET', '/rooms?limit=100');
+  const data = await lerTudo(env, '/rooms?limit=100');
   return data.map(resumo).filter((s) => s && s.fecha > agora()).sort((a, b) => a.inicio - b.inicio);
+}
+
+// ---------- minutos grátis ----------
+
+const reservaDe = (duracao) => 2 * (duracao + MIN_FOLGA);
+
+// Tudo o que gasta minutos: chamadas feitas nos últimos 31 dias (da conta toda) e sessões agendadas.
+async function gastos(env, sessoes) {
+  const desde = agora() - JANELA;
+  const chamadas = await lerTudo(env, `/meetings?limit=100&timeframe_start=${desde}`);
+  const abertas = new Map(sessoes.map((s) => [s.nome, { quando: s.inicio, minutos: reservaDe(s.duracao), feitos: 0 }]));
+  const lista = [...abertas.values()];
+  for (const c of chamadas) {
+    const minutos = (c.participants || []).reduce((soma, p) => soma + Math.ceil((p.duration || 0) / 60), 0);
+    const sessao = abertas.get(c.room);
+    if (sessao) sessao.feitos += minutos;
+    else lista.push({ quando: c.start_time, minutos, feitos: 0 });
+  }
+  // Sessão ainda aberta: vale o maior entre a reserva e o que já gastou, para não contar duas vezes.
+  return lista.map(({ quando, minutos, feitos }) => ({ quando, minutos: Math.max(minutos, feitos) }));
+}
+
+// O período de 31 dias mais cheio entre os que incluem o momento dado.
+function maiorPeriodo(lista, momento) {
+  const fins = [momento, ...lista.map((g) => g.quando).filter((q) => q > momento && q < momento + JANELA)];
+  return Math.max(...fins.map((fim) => lista.reduce((soma, g) => (g.quando > fim - JANELA && g.quando <= fim ? soma + g.minutos : soma), 0)));
 }
 
 async function criarSessao(env, { data, hora, duracao }) {
@@ -108,6 +163,11 @@ async function criarSessao(env, { data, hora, duracao }) {
   if (!Number.isFinite(inicio)) throw new Erro(400, 'Essa data não existe. Confira o dia e o mês.');
   const fecha = inicio + (duracao + MIN_TOLERANCIA) * 60;
   if (inicio + duracao * 60 <= agora()) throw new Erro(400, 'Esse horário já passou. Escolha outro.');
+
+  const comEsta = [...(await gastos(env, await listarSessoes(env))), { quando: inicio, minutos: reservaDe(duracao) }];
+  if (maiorPeriodo(comEsta, inicio) > LIMITE_MINUTOS) {
+    throw new Erro(409, 'Sessão não criada: ela passaria do limite de minutos grátis do vídeo. Cancele uma sessão que não vai acontecer ou escolha uma data mais distante.');
+  }
 
   const sala = await daily(env, 'POST', '/rooms', {
     name: nomeDeSala(),
@@ -167,7 +227,12 @@ async function rotear(req, env) {
   if (!(await estaLogada(req, env))) throw new Erro(401, 'Entre com a senha para continuar.');
 
   if (rota === 'POST /api/sair') return json({ ok: true }, 200, { 'set-cookie': cookie(req, '', 0) });
-  if (rota === 'GET /api/sessoes') return json({ sessoes: await listarSessoes(env), agora: agora() });
+  if (rota === 'GET /api/sessoes') {
+    const sessoes = await listarSessoes(env);
+    // Se a contagem falhar, a lista ainda aparece: a Malu precisa conseguir entrar na sala.
+    const minutos = await gastos(env, sessoes).then((g) => maiorPeriodo(g, agora()), () => null);
+    return json({ sessoes, minutos, limite: LIMITE_MINUTOS });
+  }
   if (rota === 'POST /api/sessoes') return json(await criarSessao(env, await lerJson(req)), 201);
 
   const [, nome, acao] = pathname.match(/^\/api\/sessoes\/([^/]+)(\/entrar)?$/) || [];

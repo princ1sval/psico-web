@@ -13,6 +13,13 @@
 
 A chave e a senha nunca vão para o repositório nem para conversas. Para trocar a senha, edite o segredo: quem estava no painel sai na hora.
 
+## Trava de minutos grátis
+O Daily dá 10.000 minutos grátis por mês (50 minutos com 2 pessoas gastam 100) e cobra o que passar, sem cortar sozinho. O painel não cria sessão nova se o total de qualquer período de 31 dias seguidos passar de **9.000**.
+- Conta as chamadas feitas na conta toda do Daily e reserva, para cada sessão agendada, a duração mais 10 min para cada uma de 2 pessoas (120 min numa sessão de 50).
+- A folga de 1.000 cobre a espera do paciente, que o Daily não esclarece se conta.
+- Não derruba nem impede sessões já marcadas. Se chamadas passarem muito do horário, ou tiverem mais de 2 aparelhos, o total ainda pode passar do previsto.
+- Para mudar: `LIMITE_MINUTOS` em `servidor/index.js`.
+
 ## Sigilo
 - Sala privada, com nome aleatório; o paciente espera até a Malu liberar a entrada.
 - Gravação não habilitada. Vídeo direto entre os aparelhos (modo P2P do Daily), que o Daily descreve como cifrado de ponta a ponta.
