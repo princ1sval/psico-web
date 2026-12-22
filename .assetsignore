@@ -19,3 +19,8 @@ docs
 
 # Kit original (referência, já copiado para css/ e js/)
 kit-abertura-maria-luiza
+
+# Servidor da sala de atendimento, testes e segredos locais
+servidor
+testes
+.dev.vars*

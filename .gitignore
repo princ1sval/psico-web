@@ -10,3 +10,7 @@ desktop.ini
 # Configuração local do Claude Code
 .claude/settings.local.json
 .claude/launch.json
+
+# Cloudflare: segredos e arquivos locais
+.dev.vars*
+.wrangler/

@@ -1,0 +1,54 @@
+/* ==========================================================================
+   SALA DE ATENDIMENTO (/sala/) E PAINEL DE SESSÕES (/painel/)
+   Usa os tokens de base.css e o .botao de secoes.css.
+   ========================================================================== */
+.sala { min-height: 100dvh; display: flex; flex-direction: column; gap: var(--esp-8); padding-block: var(--esp-6); }
+.sala-topo { display: flex; justify-content: space-between; align-items: center; gap: var(--esp-4); }
+.sala-marca { display: inline-flex; align-items: center; gap: var(--esp-2); color: var(--cor-oliva); text-decoration: none; }
+.sala-marca__logo { width: 44px; height: 44px; }
+.sala-marca__nome, .chamada__nome { font-family: var(--fonte-serifa); font-style: italic; font-weight: 300; font-size: 1.6rem; line-height: 1.2; }
+.sala-rodape { margin-top: auto; padding-top: var(--esp-5); border-top: 1px solid var(--cor-linha); color: var(--cor-texto-suave); font-size: var(--fs-pequeno); }
+.sala-rodape p { max-width: none; }
+
+.sala .botao { cursor: pointer; }
+.sala .botao:disabled { border-color: var(--cor-salvia); background: var(--cor-salvia); color: var(--cor-texto-suave); cursor: default; }
+.sala-link { min-height: 44px; padding: var(--esp-2) 0; border: 0; background: none; color: var(--cor-oliva); font-size: var(--fs-pequeno); font-weight: var(--peso-forte); text-decoration: underline; text-underline-offset: 0.25em; cursor: pointer; }
+.sala-link--perigo { color: var(--cor-terracota); }
+.sala-aviso { min-height: 1.7em; overflow-wrap: anywhere; }
+.sala-aviso--erro { color: var(--cor-terracota); font-weight: var(--peso-forte); }
+.sala-dica { margin-top: var(--esp-3); color: var(--cor-texto-suave); font-size: var(--fs-pequeno); }
+
+/* ---------- Página do paciente: o horário é o elemento principal --------- */
+.encontro { display: grid; gap: var(--esp-7); }
+.encontro__quando { margin-top: var(--esp-4); color: var(--cor-texto-suave); }
+.encontro__entrar { margin-block: var(--esp-6) var(--esp-3); }
+.preparo { padding: var(--esp-6) var(--esp-5); border-radius: var(--raio-g); background: var(--cor-bege); }
+.preparo h2 { margin-bottom: var(--esp-3); font-size: var(--fs-h3); font-weight: var(--peso-forte); }
+.preparo ul + h2 { margin-top: var(--esp-6); }
+.preparo li + li { margin-top: var(--esp-3); }
+
+/* ---------- Chamada ocupando a tela --------------------------------------- */
+.chamada { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; background: var(--cor-oliva-escura); color: var(--cor-offwhite); }
+.chamada__barra { display: flex; justify-content: space-between; align-items: center; gap: var(--esp-4); padding: var(--esp-1) var(--esp-4); }
+.chamada__nome { font-size: 1.375rem; }
+.chamada .sala-link { color: inherit; }
+.chamada :focus-visible { outline-color: var(--cor-terracota-clara); }
+.chamada iframe { flex: 1; width: 100%; border: 0; }
+
+/* ---------- Painel -------------------------------------------------------- */
+.painel, #area { display: grid; gap: var(--esp-7); }
+.painel h2 { margin-bottom: var(--esp-5); font-size: var(--fs-destaque); }
+.campos { display: flex; flex-wrap: wrap; align-items: end; gap: var(--esp-4); }
+.campo { display: grid; gap: var(--esp-1); flex: 1 1 11rem; font-size: var(--fs-pequeno); font-weight: var(--peso-forte); }
+.campo input, .campo select { width: 100%; min-height: 48px; padding: var(--esp-2) var(--esp-3); border: 1px solid var(--cor-texto-suave); border-radius: var(--raio-p); background: #fff; font-size: 1rem; font-weight: var(--peso-texto); }
+.sessoes { list-style: none; padding: 0; border-top: 1px solid var(--cor-linha); }
+.sessoes li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-2) var(--esp-5); padding-block: var(--esp-4); border-bottom: 1px solid var(--cor-linha); }
+.sessoes__hora { flex: 1 1 16rem; font-size: var(--fs-pequeno); }
+.sessoes strong { display: block; font-size: var(--fs-h3); line-height: 1.35; }
+
+@media (min-width: 900px) {
+  .encontro { grid-template-columns: 1.2fr 1fr; align-items: start; }
+}
+
+/* O aviso do painel acompanha a rolagem: no celular, a lista fica longe do topo */
+.painel > .sala-aviso { position: sticky; top: 0; z-index: 5; align-self: start; max-width: none; padding-block: var(--esp-3); background: var(--cor-fundo); }

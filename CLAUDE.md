@@ -8,7 +8,7 @@ Desenvolvido por João Pedro (Princípio Web). Projeto interno: "psico web".
 - **HTML, CSS e JS puros.** Sem framework, sem bundler, sem npm, sem jQuery, sem biblioteca de animação. Tem que funcionar servido por qualquer servidor estático.
 - Uma página só (`index.html`) com seções âncora. Página extra apenas se necessária (ex.: `404.html`).
 - **Mobile-first.** Conferir em 360 px, 768 px e 1280 px.
-- **Sem formulário e sem coleta de dados.** O contato é por link do WhatsApp. Não adicionar Analytics, pixel ou qualquer script de terceiros sem combinar antes (LGPD).
+- **Sem formulário e sem coleta de dados.** O contato é por link do WhatsApp. Não adicionar Analytics, pixel ou qualquer script de terceiros sem combinar antes (LGPD). Exceção combinada: a sala de atendimento usa o Daily, só dentro do quadro de vídeo em `/sala/` e `/painel/`.
 - Fonte do nome: Cormorant Garamond 300 itálico, **auto-hospedada** (`assets/fonts/*.woff2`). Fonte de texto: definir na Fase 1 (sans legível, também auto-hospedada).
 
 ## Estrutura de pastas
@@ -22,6 +22,7 @@ Desenvolvido por João Pedro (Princípio Web). Projeto interno: "psico web".
 ├─ js/    abertura.js · menu.js · (outros só se precisar)
 ├─ assets/ img/ · fonts/
 ├─ docs/  ROTEIRO.md · conteudo.md
+├─ sala/ painel/ servidor/ testes/  ← sala de atendimento por vídeo (ver docs/SALA.md)
 └─ kit-abertura-maria-luiza/   ← referência original, NÃO editar
 ```
 

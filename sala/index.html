@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sala de atendimento · Maria Luiza Gonçalves Milani</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#F8FAF1">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/montserrat-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/secoes.css">
+  <link rel="stylesheet" href="/css/sala.css">
+  <script type="module" src="/js/sala.js"></script>
+</head>
+<body>
+  <a class="pular-link" href="#conteudo">Pular para o conteúdo</a>
+  <div class="sala container">
+    <header class="sala-topo">
+      <a class="sala-marca" href="/" aria-label="Maria Luiza — página inicial">
+        <svg class="sala-marca__logo" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+          <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path vector-effect="non-scaling-stroke" d="M52.2 46.4 C48.6 35.8 39.2 23.0 26.8 15.8 C34.8 25.8 41.8 37.4 46.6 50.2"/>
+            <path vector-effect="non-scaling-stroke" d="M69.0 42.4 C68.6 37.4 62.8 34.8 59.0 37.6 C55.0 40.6 53.4 46.4 50.4 51.6 C47.6 56.4 43.4 60.6 39.2 63.6"/>
+            <path vector-effect="non-scaling-stroke" d="M68.4 45.4 C67.6 52.4 61.0 60.0 52.8 62.4 C48.6 63.6 44.6 64.4 41.0 65.2"/>
+            <path vector-effect="non-scaling-stroke" d="M69.0 43.2 Q82.0 45.4 95.0 50.6"/>
+            <path vector-effect="non-scaling-stroke" d="M40.0 64.4 C35.4 70.4 31.4 75.6 27.4 79.8 M40.0 64.4 C37.6 71.8 35.4 77.6 33.2 83.4"/>
+            <path vector-effect="non-scaling-stroke" d="M55.8 43.6 C56.8 30.6 52.6 15.2 44.4 5.6 C47.2 18.4 48.8 32.4 50.8 47.4"/>
+          </g>
+        </svg>
+        <span class="sala-marca__nome">Maria Luiza</span>
+      </a>
+    </header>
+    <main id="conteudo" class="encontro" tabindex="-1">
+      <section>
+        <h1 id="titulo">Sala de atendimento</h1>
+        <p id="quando" class="encontro__quando"></p>
+        <button id="entrar" type="button" class="botao encontro__entrar" disabled>Entrar na sala</button>
+        <p id="aviso" class="sala-aviso" role="status"></p>
+        <noscript><p>Para entrar na sala, ative o JavaScript do navegador.</p></noscript>
+      </section>
+      <!-- Texto sobre sigilo: a Malu precisa revisar e aprovar (Resolução CFP 9/2024, art. 7º). -->
+      <section class="preparo">
+        <h2>Antes de entrar</h2>
+        <ul role="list">
+          <li>Fique em um lugar reservado, de preferência com fones de ouvido.</li>
+          <li>Permita o uso da câmera e do microfone quando o navegador pedir.</li>
+        </ul>
+        <h2>Como o sigilo é protegido</h2>
+        <ul role="list">
+          <li>Este link serve só para esta sessão, e você só entra depois que a psicóloga libera.</li>
+          <li>A sessão não é gravada.</li>
+          <li>O vídeo usa o serviço Daily, dos Estados Unidos, e é transmitido com criptografia. O Daily recebe o nome que você digitar e dados técnicos da conexão. Se preferir, digite só o primeiro nome.</li>
+        </ul>
+      </section>
+    </main>
+    <footer class="sala-rodape">
+      <p>Maria Luiza Gonçalves Milani, psicóloga, CRP 04/<span class="pendente">[[PENDENTE: número do CRP]]</span></p>
+      <p>Este site não é um canal de atendimento de emergência. Em situação de crise, ligue <a href="tel:188">188</a> (CVV) ou <a href="tel:192">192</a> (SAMU).</p>
+    </footer>
+  </div>
+
+  <!-- A sala de vídeo abre aqui, por cima da página (js/chamada.js) -->
+  <div id="chamada" class="chamada" hidden>
+    <div class="chamada__barra"><p class="chamada__nome">Maria Luiza</p><button type="button" class="sala-link" data-sair>Sair da sala</button></div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel de sessões · Maria Luiza Gonçalves Milani</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#F8FAF1">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/montserrat-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/secoes.css">
+  <link rel="stylesheet" href="/css/sala.css">
+  <script type="module" src="/js/painel.js"></script>
+</head>
+<body>
+  <div class="sala container">
+    <header class="sala-topo">
+      <a class="sala-marca" href="/" aria-label="Maria Luiza — página inicial">
+        <svg class="sala-marca__logo" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+          <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path vector-effect="non-scaling-stroke" d="M52.2 46.4 C48.6 35.8 39.2 23.0 26.8 15.8 C34.8 25.8 41.8 37.4 46.6 50.2"/>
+            <path vector-effect="non-scaling-stroke" d="M69.0 42.4 C68.6 37.4 62.8 34.8 59.0 37.6 C55.0 40.6 53.4 46.4 50.4 51.6 C47.6 56.4 43.4 60.6 39.2 63.6"/>
+            <path vector-effect="non-scaling-stroke" d="M68.4 45.4 C67.6 52.4 61.0 60.0 52.8 62.4 C48.6 63.6 44.6 64.4 41.0 65.2"/>
+            <path vector-effect="non-scaling-stroke" d="M69.0 43.2 Q82.0 45.4 95.0 50.6"/>
+            <path vector-effect="non-scaling-stroke" d="M40.0 64.4 C35.4 70.4 31.4 75.6 27.4 79.8 M40.0 64.4 C37.6 71.8 35.4 77.6 33.2 83.4"/>
+            <path vector-effect="non-scaling-stroke" d="M55.8 43.6 C56.8 30.6 52.6 15.2 44.4 5.6 C47.2 18.4 48.8 32.4 50.8 47.4"/>
+          </g>
+        </svg>
+        <span class="sala-marca__nome">Maria Luiza</span>
+      </a>
+      <button id="sair" type="button" class="sala-link" hidden>Sair do painel</button>
+    </header>
+    <main class="painel">
+      <h1 class="visualmente-oculto">Painel de sessões</h1>
+      <p id="aviso" class="sala-aviso" role="status"></p>
+      <form id="login" hidden>
+        <h2>Entrar no painel</h2>
+        <div class="campos">
+          <label class="campo">Senha <input id="senha" type="password" autocomplete="current-password" required></label>
+          <button type="submit" class="botao">Entrar</button>
+        </div>
+      </form>
+      <div id="area" class="painel" hidden>
+        <form id="nova">
+          <h2>Nova sessão</h2>
+          <div class="campos">
+            <label class="campo">Dia <input id="data" type="date" required></label>
+            <label class="campo">Horário de Brasília <input id="hora" type="time" required></label>
+            <label class="campo">Duração
+              <select id="duracao"><option value="30">30 minutos</option><option value="50" selected>50 minutos</option><option value="60">60 minutos</option><option value="80">80 minutos</option><option value="90">90 minutos</option></select>
+            </label>
+            <button type="submit" class="botao">Criar sessão</button>
+          </div>
+          <p class="sala-dica">A sala abre 10 minutos antes do horário e fecha sozinha 30 minutos depois do fim previsto.</p>
+        </form>
+        <section>
+          <h2>Próximas sessões</h2>
+          <ul id="sessoes" class="sessoes"></ul>
+          <p id="vazio" class="sala-dica" hidden>Nenhuma sessão marcada. Crie a primeira acima.</p>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- A sala de vídeo abre aqui, por cima da página (js/chamada.js) -->
+  <div id="chamada" class="chamada" hidden>
+    <div class="chamada__barra"><p class="chamada__nome">Maria Luiza</p><button type="button" class="sala-link" data-sair>Sair da sala</button></div>
+  </div>
+</body>
+</html>
